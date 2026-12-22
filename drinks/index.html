@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://rkwzlyshzghfoujndqmb.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Drinks tonight</title>
+<meta property="og:title" content="Drinks tonight">
+<meta property="og:description" content="See what everyone is drinking, add yours and join the chat.">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="drinks.css">
+</head><body data-tab="tonight">
+<header><h1 id="title">Drinks tonight</h1><p class="sub" id="summary">Loading the party.</p></header>
+<p class="banner" id="offline" role="status" hidden></p>
+
+<section class="card" id="join" hidden>
+  <h2>Join in</h2>
+  <form id="joinform"><label for="who">Your name</label>
+  <div class="inline"><input id="who" maxlength="24" autocomplete="given-name" required><button class="btn primary" type="submit">Join party</button></div>
+  <p class="err" id="joinerr" role="alert"></p>
+  <p class="cap">Anyone with the link can see names, drinks, photos and messages.</p></form>
+</section>
+
+<nav class="tabs" id="tabs" hidden>
+  <button class="tab" type="button" data-t="tonight" aria-pressed="true">Tonight</button><span class="sep">|</span>
+  <button class="tab" type="button" data-t="ranking" aria-pressed="false">Ranking</button><span class="sep">|</span>
+  <button class="tab" type="button" data-t="chat" aria-pressed="false">Messages<span id="unread" class="count" hidden></span></button><span class="sep">|</span>
+  <button class="tab" type="button" data-t="invite" aria-pressed="false">Invite</button>
+</nav>
+
+<main id="main" hidden>
+  <div class="colm">
+    <section class="card" data-p="tonight"><h2>Drinking now</h2><div id="now"></div></section>
+    <section class="card" data-p="tonight"><h2>Drunk so far</h2><div id="feed"></div></section>
+  </div>
+  <div class="colm">
+    <section class="card" data-p="ranking"><h2>Ranking</h2>
+      <div class="tabs small" id="modes"><button class="tab" type="button" data-m="drinks" aria-pressed="true">By drinks</button><span class="sep">|</span><button class="tab" type="button" data-m="units" aria-pressed="false">By units</button></div>
+      <table><thead><tr><th scope="col"><span class="vh">Place</span></th><th scope="col">Name</th><th scope="col" class="n">Drinks</th><th scope="col" class="n">Units</th></tr></thead><tbody id="rank"></tbody></table>
+      <p class="cap">Units are estimates. Soft drinks are logged but don't count here.</p></section>
+    <section class="card" data-p="chat"><h2>Messages</h2>
+      <form id="msgform"><label for="msg">Message everyone</label><textarea id="msg" maxlength="300" rows="2"></textarea>
+      <button class="btn primary" type="submit" id="msgsend">Post message</button><p class="err" id="msgerr" role="alert"></p></form>
+      <div id="msgs"></div></section>
+    <section class="card" data-p="invite"><h2>Invite people</h2>
+      <p class="cap">Scan this with a phone camera, or send the link. No account or app needed.</p>
+      <div id="qr" role="img" aria-label="QR code for the party link"></div>
+      <div class="row"><button class="btn primary" type="button" id="share">Share link</button><button class="btn" type="button" id="copy">Copy link</button></div>
+      <p class="cap" id="copied" role="status"></p>
+      <button class="link" type="button" id="export" hidden>Export JSON</button></section>
+  </div>
+</main>
+
+<div class="dock" id="dock" hidden><button class="btn primary big" type="button" id="add">Add a drink</button></div>
+
+<dialog id="dlg" aria-labelledby="dlgt"><form id="drinkform">
+  <div class="dhead"><h2 id="dlgt">Add a drink</h2><button class="link" type="button" id="cancel">Cancel</button></div>
+  <div class="photo"><img id="prev" alt="Your drink" hidden>
+    <div class="row"><label class="btn primary file">Take a photo<input type="file" id="cam" accept="image/*" capture="environment"></label>
+    <label class="btn file">Choose a photo<input type="file" id="lib" accept="image/*"></label>
+    <button class="link" type="button" id="nophoto" hidden>Remove photo</button></div></div>
+  <fieldset><legend>What is it?</legend><div class="kinds" id="kinds"></div></fieldset>
+  <fieldset id="sizef"><legend>Size</legend><div class="chips" id="sizes"></div></fieldset>
+  <label for="dname">Name (optional)</label><input id="dname" maxlength="40" placeholder="Beer" autocomplete="off">
+  <p class="err" id="derr" role="alert"></p>
+  <button class="btn primary big" type="submit" id="dsave">Save drink</button>
+</form></dialog>
+<dialog id="view"><button class="btn" type="button" id="vclose">Close</button><img id="vimg" alt=""><p id="vcap"></p></dialog>
+<script src="qrcode.js"></script><script src="drinks.js"></script>
+</body></html>
