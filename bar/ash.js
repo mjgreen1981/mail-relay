@@ -127,5 +127,9 @@ $('addround').addEventListener('submit',async e=>{e.preventDefault();if(await ac
 $('share').addEventListener('click',()=>shareLink(new URL('./',location.href).href+'#'+S.code,'Order a drink and I\'ll bring it over.'));
 $('pastego').addEventListener('click',()=>{const k=inKey($('paste').value);if(k)location.search='?k='+k;else $('pasteerr').textContent='That does not look like the drinks man link.'});
 setInterval(paintNext,5000);
+// The cooking planner can hand over course times in the link, as &t=1430-1525-1630 (starters, mains, dessert).
+const handed=location.search.match(/[?&]t=(\d\d)(\d\d)-(\d\d)(\d\d)-(\d\d)(\d\d)/);
+if(key&&handed){history.replaceState(null,'','?k='+key);
+  const h=handed;run('times',{seats:{starters:h[1]+':'+h[2],mains:h[3]+':'+h[4],dessert:h[5]+':'+h[6]}}).then(r=>{if(r)toast('Course times updated.')})}
 if(key){keepFresh(refresh,5000)}else{$('nokey').hidden=false;$('sub').textContent='This page needs your own link.'}
 }

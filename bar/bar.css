@@ -51,6 +51,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-
 .due .btn{background:var(--on-clay);color:var(--clay);border-color:var(--on-clay)}
 .next{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .next p{margin:0}
+.next .btn{flex:none}
 .next b{font-weight:600;display:block;font-size:18px;line-height:24px}
 .tally{margin:0 0 8px;color:var(--ink);font-weight:600}
 .st{color:var(--muted);font-size:14px}
