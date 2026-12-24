@@ -68,7 +68,7 @@ function toast(text,undo){
   toastT=setTimeout(()=>{$('toast').hidden=true},7000);
 }
 async function shareLink(url,text){
-  if(navigator.share){try{await navigator.share({title:'Order a drink',text,url})}catch{}return}
+  if(navigator.share){try{await navigator.share({title:'Christmas kitchen and drinks',text,url})}catch{}return}
   try{await navigator.clipboard.writeText(url);toast('Link copied.')}catch{toast(url)}
 }
 // Refreshes now, on a timer while the page is on screen, and whenever it comes back into view.

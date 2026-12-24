@@ -65,6 +65,16 @@ svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-
 .rate{display:flex;margin-left:-8px}
 .star{background:none;border:0;min-width:44px;min-height:44px;padding:0;font-size:30px;line-height:1;color:var(--muted)}
 .star.lit{color:var(--clay-text)}
+.big{font:300 26px/32px var(--serif);margin:0;overflow-wrap:anywhere}
+progress{width:100%;height:10px;margin-top:12px;accent-color:var(--accent)}
+body[data-tab=kitchen] :is(#main,#shut,#dhead),body[data-tab=drinks] #kitchen{display:none}
+#kcourses{margin-top:12px}
+#kboard{display:grid;gap:16px}
+#kboard h3{font:600 14px/20px var(--sans);color:var(--muted);margin:0 0 8px}
+.dish{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:var(--bg)}
+.dish b{font-weight:600}.dish span{display:block;color:var(--muted);font-size:14px}
+.cooking .dish{border-color:var(--clay)}.cooking .dish span{color:var(--clay-text)}
+@media(min-width:900px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}#kboard{grid-template-columns:repeat(4,1fr)}}
 .opening{flex-wrap:nowrap}.opening label{margin:0;white-space:nowrap}.opening input{width:auto;flex:1}.due .opening label{color:inherit}.due .err{color:inherit}
 .tm{flex:none;width:52px;font-weight:600;font-variant-numeric:tabular-nums}
 .step{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}

@@ -57,6 +57,7 @@ function mineRow(o){
 function render(){
   $('main').hidden=$('foot').hidden=false;
   // The orders card sits above the menu, so keep the menu still under the reader's thumb when it grows.
+  const n=S.mine.filter(o=>o.status!=='done').length,badge=$('dn');if(badge){badge.hidden=!n;badge.textContent=n}
   const before=$('menu').getBoundingClientRect().top;mineCard();
   if(scrollY>0)scrollBy(0,$('menu').getBoundingClientRect().top-before);
   let c=$('shut');if(!c){c=el('section','card');c.id='shut';c.append(el('h2'),el('p','cap'));$('main').before(c)}
@@ -79,7 +80,7 @@ async function refresh(){
   }catch{offline('No connection. Trying again.')}
   finally{busy=false;if(again){again=false;refresh()}}
 }
-$('share').addEventListener('click',()=>shareLink(location.origin+location.pathname+'#'+code,'Order a drink and Ash will bring it over.'));
+$('share').addEventListener('click',()=>shareLink(location.origin+location.pathname+'#'+code,'See how lunch is coming along and order a drink from Ash.'));
 addEventListener('pointerdown',()=>{unlock()});
 paintNames();
 if(code)keepFresh(refresh,8000);else offline('This link is incomplete. Ask for the full link.');

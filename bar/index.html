@@ -5,16 +5,25 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src https://rkwzlyshzghfoujndqmb.supabase.co; base-uri 'none'; form-action 'none'">
-<title>Order a drink</title>
-<meta property="og:title" content="Order a drink">
-<meta property="og:description" content="Pick a drink and Ash will bring it over.">
+<title>Christmas kitchen and drinks</title>
+<meta property="og:title" content="Christmas kitchen and drinks">
+<meta property="og:description" content="See how lunch is coming along and order a drink from Ash.">
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="bar.css?v=3">
+<link rel="stylesheet" href="bar.css?v=4">
 </head><body>
-<header><h1>Order a drink</h1><p class="sub" id="sub">Ash is on the bar today. Tap a drink and he'll get the order.</p></header>
+<header><h1>Christmas Day</h1></header>
+<nav class="tabs" id="gtabs"><button class="tab" type="button" data-t="drinks" aria-pressed="true">Drinks<span class="count" id="dn" hidden></span></button><span class="sep">|</span><button class="tab" type="button" data-t="kitchen" aria-pressed="false">Kitchen</button></nav>
+<header id="dhead"><p class="sub" id="sub">Ash is on the bar today. Tap a drink and he'll get the order.</p></header>
 <p class="banner" id="offline" role="status" hidden></p>
+<div id="kitchen"><p class="sub" id="kstate" role="status">Loading the kitchen.</p>
+<div id="kbody" class="cols" hidden>
+<section class="card"><h2>Right now</h2><p class="big" id="know"></p><progress id="kbar" aria-label="Cooking progress"></progress><p class="cap" id="kprog"></p></section>
+<section class="card"><h2>Next at the table</h2><p class="big" id="knext"></p><p class="cap" id="klate"></p><div id="kcourses"></div></section>
+<section class="card span"><h2>What's cooking</h2><div id="kboard"></div></section>
+<section class="card span" id="kpostsc"><h2>From the kitchen</h2><div id="kposts"></div></section>
+</div></div>
 <main id="main" hidden>
 <section class="card"><h2>Who is it for?</h2>
   <div class="field"><label for="who">Name</label><input id="who" maxlength="24" autocomplete="given-name" enterkeyhint="done"><div class="names" id="names"></div></div>
@@ -25,5 +34,5 @@
 </main>
 <footer id="foot" hidden><button class="link" id="share" type="button">Share this page</button></footer>
 <div class="toast" id="toast" role="status" hidden><span id="toastt"></span><button class="link" id="undo" type="button">Undo</button></div>
-<script src="common.js?v=3"></script><script src="guest.js?v=3"></script>
+<script src="common.js?v=4"></script><script src="guest.js?v=4"></script><script src="kitchen.js?v=4"></script>
 </body></html>
