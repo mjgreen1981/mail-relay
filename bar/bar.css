@@ -65,6 +65,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-
 .rate{display:flex;margin-left:-8px}
 .star{background:none;border:0;min-width:44px;min-height:44px;padding:0;font-size:30px;line-height:1;color:var(--muted)}
 .star.lit{color:var(--clay-text)}
+.opening{flex-wrap:nowrap}.opening label{margin:0;white-space:nowrap}.opening input{width:auto;flex:1}.due .opening label{color:inherit}.due .err{color:inherit}
 .tm{flex:none;width:52px;font-weight:600;font-variant-numeric:tabular-nums}
 .step{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .step output{font-weight:600;text-align:center}

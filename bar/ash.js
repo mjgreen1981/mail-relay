@@ -41,6 +41,23 @@ function mins(ms){const m=Math.max(1,Math.ceil(ms/MIN));return m<60?m+' min':m>=
 const waiting=()=>S.rounds.filter(r=>!r.done&&r.serve&&!(r.course&&S.served[r.course]));
 const pourAt=r=>new Date(r.serve).getTime()-r.lead*MIN;
 function status(o,s,text){return async()=>{if(await run('status',{id:o.id,status:s})&&text)toast(text,()=>run('status',{id:o.id,status:o.status,undo:true}))}}
+// The bar's open sign. Built once, so a refresh never wipes a time being typed.
+const sign=(()=>{
+  const card=el('section','card'),head=el('div','next'),text=el('p'),title=el('b'),info=el('span','cap'),form=el('form','row'),lab=el('label','','Open at'),time=el('input'),err=el('p','err');
+  const open=btn('Open the bar','primary',async()=>{if(await run('bar',{open:true}))toast('The bar is open.')});
+  const close=btn('Close the bar','',async()=>{if(await run('bar',{open:false}))toast('The bar is closed. Guests can\'t order.',()=>run('bar',{open:true}))});
+  const set=el('button','btn','Set opening time');set.type='submit';time.type='time';time.required=true;time.id='openat';lab.htmlFor='openat';form.classList.add('opening');err.setAttribute('role','alert');
+  form.addEventListener('submit',async e=>{e.preventDefault();const at=time.value;if(await act(err,send('bar',{at}))){toast('Set to open at '+at+'.');refresh()}});
+  text.append(title,info);head.append(text,open,close);form.append(lab,time,set);card.append(head,form,err);
+  return {card,paint(){
+    if(!card.isConnected)$('app').prepend(card);
+    card.hidden=S.ended;card.className='card'+(!S.open&&!S.opens?' due':'');
+    open.hidden=form.hidden=S.open;close.hidden=!S.open;open.textContent=S.opens?'Open now':'Open the bar';
+    title.textContent=S.open?'The bar is open':S.opens?'The bar opens at '+hm(S.opens):'The bar is closed';
+    info.textContent=S.open?'Guests can order.':S.opens?'It opens by itself. Guests can see the menu until then.':'Nobody can order until you open it or set a time.';
+    if(S.opens&&!S.open&&document.activeElement!==time)time.value=hm(S.opens);
+  }};
+})();
 function paintNext(){
   if(!S)return;
   const r=waiting().sort((a,b)=>pourAt(a)-pourAt(b))[0],c=$('nextc');
@@ -59,7 +76,7 @@ function item(title,lines,acts,cls){const r=el('div','item'+(cls?' '+cls:'')),t=
 function render(){
   $('app').hidden=false;
   const n=S.orders.length;
-  $('sub').textContent=!S.open?'The bar is closed.':n?n+(n===1?' drink':' drinks')+' to make':'Nothing waiting. '+S.total_served+' served so far.';
+  $('sub').textContent=S.ended?'The bar has shut for good.':n?n+(n===1?' drink':' drinks')+' to make':'Nothing waiting. '+S.total_served+' served so far.';
   $('rated').hidden=!S.rating.count;$('rated').textContent='| Your rating: '+score(S.rating.stars||0,S.rating.count);
   $('count').hidden=!n;$('count').textContent=n;document.title=(n?'('+n+') ':'')+'Drinks man';
   const by={};S.orders.forEach(o=>{by[o.drink]=(by[o.drink]||0)+1});
@@ -78,7 +95,7 @@ function render(){
   $('late').textContent=S.late>0?S.late+' min late':S.late<0?-S.late+' min early':'On time';
   $('menu').replaceChildren(...S.menu.map(m=>item(m.name,[m.note,m.ratings?score(m.stars,m.ratings):null,m.available?null:'Run out, guests cannot order it'],[btn(m.available?'Run out':'Back in','',()=>run('menu_available',{id:m.id,available:!m.available}),(m.available?'Mark as run out: ':'Mark as back in: ')+m.name),
     btn('Remove','',()=>{if(btnSure('m'+m.id))return run('menu_remove',{id:m.id});toast('Tap Remove again to take '+m.name+' off the menu.')},'Remove '+m.name)])));
-  paintNext();paintAlerts();
+  sign.paint();paintNext();paintAlerts();
 }
 const sure={};
 function btnSure(id){const ok=Date.now()-sure[id]<7000;sure[id]=Date.now();return ok}

@@ -59,7 +59,10 @@ function render(){
   // The orders card sits above the menu, so keep the menu still under the reader's thumb when it grows.
   const before=$('menu').getBoundingClientRect().top;mineCard();
   if(scrollY>0)scrollBy(0,$('menu').getBoundingClientRect().top-before);
-  $('sub').textContent=!S.open?'The bar is closed.':'Ash is on the bar today. Tap a drink and he\'ll get the order.'+(S.rating.count?' He\'s rated '+score(S.rating.stars,S.rating.count)+'.':'');
+  let c=$('shut');if(!c){c=el('section','card');c.id='shut';c.append(el('h2'),el('p','cap'));$('main').before(c)}
+  c.hidden=S.open;c.firstChild.textContent=S.ended?'The bar has shut':S.opens?'The bar opens at '+hm(S.opens):'The bar isn\'t open yet';
+  c.lastChild.textContent=S.ended?'Thanks for drinking with Ash.':'Have a look at the menu. You can order as soon as '+(S.opens?'it opens.':'Ash opens it.');
+  $('sub').textContent=S.ended?'That\'s all for today.':'Ash is on the bar today. Tap a drink and he\'ll get the order.'+(S.rating.count?' He\'s rated '+score(S.rating.stars,S.rating.count)+'.':'');
   $('menu').replaceChildren(...S.menu.map(m=>{
     const r=el('div','item'),t=el('div','txt'),a=el('div','act');
     t.append(el('b','',m.name));if(m.note)t.append(el('span','',m.note));if(m.ratings)t.append(el('span','stars',score(m.stars,m.ratings)));
@@ -72,7 +75,7 @@ async function refresh(){
   try{
     const r=await call(send('state'));
     if(r.error){offline(r.error);return}
-    offline('');setClock(r.now);S=r;const k=JSON.stringify([r.menu,r.mine,r.open,r.rating,r.mine.filter(o=>o.status!=='done').map(excuse)]);if(k!==seen){seen=k;render()}announce();
+    offline('');setClock(r.now);if(S&&!S.open&&r.open){toast('The bar is open.');chime(1)}S=r;const k=JSON.stringify([r.menu,r.mine,r.open,r.opens,r.rating,r.mine.filter(o=>o.status!=='done').map(excuse)]);if(k!==seen){seen=k;render()}announce();
   }catch{offline('No connection. Trying again.')}
   finally{busy=false;if(again){again=false;refresh()}}
 }
