@@ -12,9 +12,9 @@
 <link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="bar.css">
+<link rel="stylesheet" href="bar.css?v=2">
 </head><body data-tab="orders">
-<header><h1>Drinks man</h1><p class="sub" id="sub">Loading the bar.</p></header>
+<header><h1>Drinks man</h1><p class="sub"><span id="sub">Loading the bar.</span> <span class="stars" id="rated" hidden></span></p></header>
 <p class="banner" id="offline" role="status" hidden></p>
 <section class="card" id="nokey" hidden><h2>Open your link</h2><label for="paste">Paste the drinks man link Matt sent you</label><div class="inline"><input id="paste" autocomplete="off"><button class="btn primary" id="pastego" type="button">Open bar</button></div><p class="err" id="pasteerr" role="alert"></p></section>
 <div id="app" hidden>
@@ -37,5 +37,5 @@
 <section class="card" data-p="alerts"><h2>Link for guests</h2><p class="cap">Anyone with this link can order. It doesn't open this page.</p><div class="row"><button class="btn" id="share" type="button">Share ordering link</button></div></section>
 </main></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastt"></span><button class="link" id="undo" type="button">Undo</button></div>
-<script src="common.js"></script><script src="ash.js"></script>
+<script src="common.js?v=2"></script><script src="ash.js?v=2"></script>
 </body></html>

@@ -1,22 +1,11 @@
 {
 const inKey=t=>(String(t).match(/[?&]k=([a-f0-9]{16,64})/)||[])[1];
 const key=inKey(location.search)||store.get('bar-key');
-let S=null,seen='',busy=false,again=false,skew=0,known=null,editing=null,chimed={},audio=null,lock=null;
+let S=null,seen='',busy=false,again=false,known=null,editing=null,chimed={},lock=null;
 const send=(op,data)=>({op,key,...data});
-const now=()=>Date.now()+skew,MIN=60000;
+const MIN=60000;
 
 /* ---------- sound, screen and notifications ---------- */
-function chime(times=2){
-  if(!audio||audio.state!=='running')return false;
-  for(let i=0;i<times;i++)[880,1175].forEach((f,j)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.7+j*.18;
-    o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.55)});
-  return true;
-}
-// Browsers only allow sound after a tap, so the first touch anywhere unlocks it.
-function unlock(){
-  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')return audio.resume().catch(()=>{})}catch{}
-  return Promise.resolve();
-}
 async function awake(){if(document.hidden||!navigator.wakeLock||(lock&&!lock.released))return;try{lock=await navigator.wakeLock.request('screen')}catch{}}
 addEventListener('pointerdown',()=>{unlock();awake()});
 document.addEventListener('visibilitychange',()=>{awake()});
@@ -46,12 +35,12 @@ async function turnOn(){
 
 /* ---------- drawing ---------- */
 function tab(t){document.body.dataset.tab=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))}
-const say=()=>$('offline');
+const say=()=>$('offline'),starText=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 async function run(op,data){const r=await act(say(),send(op,data));if(r)say().hidden=true;await refresh();return r}
 function mins(ms){const m=Math.max(1,Math.ceil(ms/MIN));return m<60?m+' min':m>=1440?Math.round(m/1440)+(m<2160?' day':' days'):Math.floor(m/60)+' hr '+String(m%60).padStart(2,'0')+' min'}
 const waiting=()=>S.rounds.filter(r=>!r.done&&r.serve&&!(r.course&&S.served[r.course]));
 const pourAt=r=>new Date(r.serve).getTime()-r.lead*MIN;
-function status(o,s,text){return async()=>{if(await run('status',{id:o.id,status:s})&&text)toast(text,()=>run('status',{id:o.id,status:o.status}))}}
+function status(o,s,text){return async()=>{if(await run('status',{id:o.id,status:s})&&text)toast(text,()=>run('status',{id:o.id,status:o.status,undo:true}))}}
 function paintNext(){
   if(!S)return;
   const r=waiting().sort((a,b)=>pourAt(a)-pourAt(b))[0],c=$('nextc');
@@ -71,13 +60,14 @@ function render(){
   $('app').hidden=false;
   const n=S.orders.length;
   $('sub').textContent=!S.open?'The bar is closed.':n?n+(n===1?' drink':' drinks')+' to make':'Nothing waiting. '+S.total_served+' served so far.';
+  $('rated').hidden=!S.rating.count;$('rated').textContent='| Your rating: '+score(S.rating.stars||0,S.rating.count);
   $('count').hidden=!n;$('count').textContent=n;document.title=(n?'('+n+') ':'')+'Drinks man';
   const by={};S.orders.forEach(o=>{by[o.drink]=(by[o.drink]||0)+1});
   $('tally').hidden=n<2;$('tally').textContent=Object.entries(by).map(([d,c])=>c+' × '+d).join(' | ');
-  $('orders').replaceChildren(...(n?S.orders.map(o=>item(o.drink+' for '+o.who,[o.note?el('span','note',o.note):null,(o.status==='making'?'Making it':'Waiting')+' | Ordered '+hm(o.at)],
+  $('orders').replaceChildren(...(n?S.orders.map(o=>item(o.drink+' for '+o.who,[o.note?el('span','note',o.note):null,timer(o.status==='making'?'Making it, ordered ':'Ordered ',o.at,5,' ago')],
     [...(o.status==='new'?[btn('Start','',status(o,'making'),'Start '+o.drink+' for '+o.who)]:[]),btn('Served','primary',status(o,'done',o.drink+' served to '+o.who+'.'),'Served '+o.drink+' to '+o.who)],'new')):[el('p','empty','New orders appear here and chime.')]));
   $('servedc').hidden=!S.served_orders.length;$('servedh').textContent='Served: '+S.total_served;
-  $('served').replaceChildren(...S.served_orders.map(o=>item(o.drink+' for '+o.who,['Served '+hm(o.done)],[btn('Put back','',()=>run('status',{id:o.id,status:'new'}),'Put back '+o.drink+' for '+o.who)])));
+  $('served').replaceChildren(...S.served_orders.map(o=>item(o.drink+' for '+o.who,['Served '+hm(o.done)+', took '+took(o),o.rating?el('span','stars',starText(o.rating)):null],[btn('Put back','',()=>run('status',{id:o.id,status:'new'}),'Put back '+o.drink+' for '+o.who)])));
   if(!editing){
     $('rounds').replaceChildren(...S.rounds.map(r=>{
       const gone=r.done||(r.course&&S.served[r.course]),box=el('div'),line=item(r.label,[r.serve?(r.course?r.course[0].toUpperCase()+r.course.slice(1)+' | ':'')+'Pour at '+hm(pourAt(r)):'No time set for '+r.course,gone?'Poured':null],
@@ -86,7 +76,7 @@ function render(){
   }
   $('src').textContent=(S.times_by==='kitchen'?'Course times came from the cooking planner at '+hm(S.times_at):S.times_by==='ash'?'You changed the timing at '+hm(S.times_at):'Course times are from the cooking planner')+'. If food slips, move every course here.';
   $('late').textContent=S.late>0?S.late+' min late':S.late<0?-S.late+' min early':'On time';
-  $('menu').replaceChildren(...S.menu.map(m=>item(m.name,[m.note,m.available?null:'Run out, guests cannot order it'],[btn(m.available?'Run out':'Back in','',()=>run('menu_available',{id:m.id,available:!m.available}),(m.available?'Mark as run out: ':'Mark as back in: ')+m.name),
+  $('menu').replaceChildren(...S.menu.map(m=>item(m.name,[m.note,m.ratings?score(m.stars,m.ratings):null,m.available?null:'Run out, guests cannot order it'],[btn(m.available?'Run out':'Back in','',()=>run('menu_available',{id:m.id,available:!m.available}),(m.available?'Mark as run out: ':'Mark as back in: ')+m.name),
     btn('Remove','',()=>{if(btnSure('m'+m.id))return run('menu_remove',{id:m.id});toast('Tap Remove again to take '+m.name+' off the menu.')},'Remove '+m.name)])));
   paintNext();paintAlerts();
 }
@@ -107,7 +97,7 @@ async function refresh(){
   try{
     const r=await call(send('state'));
     if(r.error){offline(r.error);if(r.badlink)$('nokey').hidden=false;return}
-    offline('');skew=new Date(r.now)-Date.now();S=r;store.set('bar-key',key);
+    offline('');setClock(r.now);S=r;store.set('bar-key',key);
     const ids=r.orders.map(o=>o.id),fresh=known===null?[]:r.orders.filter(o=>o.id>known&&o.status==='new');
     known=Math.max(known||0,...ids);
     if(fresh.length){chime();if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch{}

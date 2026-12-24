@@ -19,32 +19,65 @@ async function order(m){
   refresh();
 }
 async function cancel(id){if(await act($('err'),send('cancel',{id})))toast('Order cancelled.');else toast($('err').textContent);refresh()}
+// Rows of five stars. Tapping one saves it; tapping another changes it.
+function starRow(o){
+  const box=el('div','rate');box.setAttribute('role','group');box.setAttribute('aria-label','Rate your '+o.drink);
+  for(let n=1;n<=5;n++){const b=el('button','star'+(n<=(o.rating||0)?' lit':''),n<=(o.rating||0)?'★':'☆');b.type='button';b.setAttribute('aria-label',n+(n===1?' star':' stars'));b.setAttribute('aria-pressed',String(n===o.rating));
+    b.addEventListener('click',async()=>{if(await act($('err'),send('rate',{id:o.id,stars:n})))toast(n===5?'Five stars. Ash will be unbearable.':n===1?'One star. Ash will want a word.':'Thanks. Ash can see your rating.');else toast($('err').textContent);refresh()});box.append(b)}
+  return box;
+}
+const excuse=o=>{const m=(now()-new Date(o.at))/60000;return m<3?'Ash has your order.':m<7?'Good things take time.':m<12?'Ash may be showing off.':'Time to give Ash a look.'};
+async function gotIt(o){markSeen(o.id);if(await act($('err'),send('served',{id:o.id})))toast('Enjoy your '+o.drink+'. How many stars?');else toast($('err').textContent);refresh()}
+let told=store.get('bar-told')||[];
+function markSeen(id){if(!told.includes(id)){told.push(id);store.set('bar-told',told)}}
+// Says once when Ash marks a drink served, including when the page was closed at the time.
+function announce(){
+  const fresh=S.mine.filter(o=>o.status==='done'&&!told.includes(o.id));if(!fresh.length)return;
+  fresh.forEach(o=>markSeen(o.id));const o=fresh[0];
+  toast(fresh.length===1?'Served: '+o.drink+' for '+o.who+'. Give it some stars.':fresh.length+' drinks served. Give them some stars.');
+  chime(1);if(navigator.vibrate)try{navigator.vibrate(200)}catch{}
+}
+function mineCard(){
+  let c=$('minec');if(c.parentNode.firstElementChild!==c)c.parentNode.prepend(c);
+  // Waiting drinks and the latest ones to rate stay on top; the rest move below the menu.
+  const done=S.mine.filter(o=>o.status==='done'),rate=done.filter(o=>!o.rating).slice(0,3),top=[...S.mine.filter(o=>o.status!=='done'),...rate],past=done.filter(o=>!rate.includes(o));
+  c.hidden=!top.length;$('mine').replaceChildren(...top.map(mineRow));
+  let h=$('pastc');if(!h){h=el('section','card');h.id='pastc';h.append(el('h2','','Drinks so far'),el('div'));c.parentNode.append(h)}
+  h.hidden=!past.length;h.lastChild.replaceChildren(...past.map(mineRow));
+}
+function mineRow(o){
+    const r=el('div','item mine'),t=el('div','txt'),a=el('div','act');
+    t.append(el('b','',o.drink+' for '+o.who));if(o.note)t.append(el('span','',o.note));
+    if(o.status==='done'){t.append(el('span','st ok','Served at '+hm(o.done)+', took '+took(o)));a.append(starRow(o))}
+    else{t.append(timer(o.status==='making'?'Ash is making it. Waiting ':'Waiting ',o.at,7),el('span','',excuse(o)));
+      if(o.status==='new')a.append(btn('Cancel','',()=>cancel(o.id),'Cancel '+o.drink+' for '+o.who));
+      a.append(btn('Mark served','',()=>gotIt(o),'Mark '+o.drink+' for '+o.who+' as served'))}
+    r.append(t,a);return r;
+}
 function render(){
   $('main').hidden=$('foot').hidden=false;
-  if(!S.open)$('sub').textContent='The bar is closed.';
+  // The orders card sits above the menu, so keep the menu still under the reader's thumb when it grows.
+  const before=$('menu').getBoundingClientRect().top;mineCard();
+  if(scrollY>0)scrollBy(0,$('menu').getBoundingClientRect().top-before);
+  $('sub').textContent=!S.open?'The bar is closed.':'Ash is on the bar today. Tap a drink and he\'ll get the order.'+(S.rating.count?' He\'s rated '+score(S.rating.stars,S.rating.count)+'.':'');
   $('menu').replaceChildren(...S.menu.map(m=>{
     const r=el('div','item'),t=el('div','txt'),a=el('div','act');
-    t.append(el('b','',m.name));if(m.note)t.append(el('span','',m.note));
+    t.append(el('b','',m.name));if(m.note)t.append(el('span','',m.note));if(m.ratings)t.append(el('span','stars',score(m.stars,m.ratings)));
     const b=btn(m.available?'Order':'Run out',m.available?'primary':'',()=>order(m),(m.available?'Order ':'Run out: ')+m.name);
     if(!m.available||!S.open)b.disabled=true;
     a.append(b);r.append(icon(m.kind),t,a);return r}));
-  $('minec').hidden=!S.mine.length;
-  $('mine').replaceChildren(...S.mine.map(o=>{
-    const r=el('div','item'),t=el('div','txt'),a=el('div','act');
-    t.append(el('b','',o.drink),el('span','','For '+o.who+(o.note?' | '+o.note:'')),el('span','st'+(o.status==='making'?' on':''),{new:'Ordered at '+hm(o.at),making:'Ash is making it',done:'Served'}[o.status]));
-    if(o.status==='new')a.append(btn('Cancel','',()=>cancel(o.id),'Cancel '+o.drink+' for '+o.who));
-    r.append(t,a);return r}));
 }
 async function refresh(){
   if(busy){again=true;return}busy=true;
   try{
     const r=await call(send('state'));
     if(r.error){offline(r.error);return}
-    offline('');S=r;const k=JSON.stringify([r.menu,r.mine,r.open]);if(k!==seen){seen=k;render()}
+    offline('');setClock(r.now);S=r;const k=JSON.stringify([r.menu,r.mine,r.open,r.rating,r.mine.filter(o=>o.status!=='done').map(excuse)]);if(k!==seen){seen=k;render()}announce();
   }catch{offline('No connection. Trying again.')}
   finally{busy=false;if(again){again=false;refresh()}}
 }
 $('share').addEventListener('click',()=>shareLink(location.origin+location.pathname+'#'+code,'Order a drink and Ash will bring it over.'));
+addEventListener('pointerdown',()=>{unlock()});
 paintNames();
 if(code)keepFresh(refresh,8000);else offline('This link is incomplete. Ask for the full link.');
 }

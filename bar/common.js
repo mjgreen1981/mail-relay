@@ -17,6 +17,31 @@ function icon(kind){
   box.append(s);return box;
 }
 const hm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
+// The server's clock, so timers agree on every phone.
+let skew=0;
+const setClock=iso=>{skew=new Date(iso)-Date.now()},now=()=>Date.now()+skew;
+function clockText(ms){const s=Math.max(0,Math.floor(ms/1000)),m=Math.floor(s/60);return m<60?m+':'+String(s%60).padStart(2,'0'):Math.floor(m/60)+' hr '+String(m%60).padStart(2,'0')+' min'}
+const took=o=>{const m=Math.round((new Date(o.done)-new Date(o.at))/60000);return m<1?'under a minute':m+' min'};
+// A counter that ticks up from `since`. It turns orange once `hot` minutes have passed.
+function timer(before,since,hot,after=''){const e=el('span','st timer');Object.assign(e.dataset,{since,before,hot,after});tick(e);return e}
+function tick(e){const ms=now()-new Date(e.dataset.since);e.textContent=e.dataset.before+clockText(ms)+e.dataset.after;e.classList.toggle('on',ms>=e.dataset.hot*60000)}
+setInterval(()=>document.querySelectorAll('.timer').forEach(tick),1000);
+const score=(stars,n)=>'★ '+Number(stars).toFixed(1)+' ('+n+')';
+
+let audio=null;
+// Two notes, repeated. Returns false when the browser has not allowed sound yet.
+function chime(times=2){
+  if(!audio||audio.state!=='running')return false;
+  for(let i=0;i<times;i++)[880,1175].forEach((f,j)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.7+j*.18;
+    o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.55)});
+  return true;
+}
+// Browsers only allow sound after a tap, so the first touch anywhere unlocks it.
+function unlock(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')return audio.resume().catch(()=>{})}catch{}
+  return Promise.resolve();
+}
+
 async function call(data){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
   try{
