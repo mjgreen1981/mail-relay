@@ -9,3 +9,7 @@ Everything after `#` stays in the browser and is never sent to the server. The p
 ## drinks/
 
 A shared drinks tracker page for a party. The party code in the link (after `#`) opens it; no code or guest data is kept in this repository. Data lives in Supabase behind the `drinks_api` function.
+
+## bar/
+
+Drinks ordering for a party. `bar/#<guest code>` is the ordering page; `bar/ash.html?k=<key>` is the drinks man's page, with the queue, the menu and pouring reminders. No code, key or order is kept in this repository. Data lives in Supabase behind the `bar_api` function; the `bar-push` edge function sends notifications.

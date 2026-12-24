@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src https://rkwzlyshzghfoujndqmb.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Order a drink</title>
+<meta property="og:title" content="Order a drink">
+<meta property="og:description" content="Pick a drink and Ash will bring it over.">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bar.css">
+</head><body>
+<header><h1>Order a drink</h1><p class="sub" id="sub">Ash is on the bar today. Tap a drink and he'll get the order.</p></header>
+<p class="banner" id="offline" role="status" hidden></p>
+<main id="main" hidden>
+<section class="card"><h2>Who is it for?</h2>
+  <div class="field"><label for="who">Name</label><input id="who" maxlength="24" autocomplete="given-name" enterkeyhint="done"><div class="names" id="names"></div></div>
+  <label for="note">Note for Ash (optional)</label><input id="note" maxlength="120" placeholder="Ice and a slice" enterkeyhint="done">
+  <p class="err" id="err" role="alert"></p></section>
+<section class="card"><h2>Drinks</h2><div id="menu"></div></section>
+<section class="card" id="minec" hidden><h2>Your orders</h2><div id="mine"></div></section>
+</main>
+<footer id="foot" hidden><button class="link" id="share" type="button">Share this page</button></footer>
+<div class="toast" id="toast" role="status" hidden><span id="toastt"></span><button class="link" id="undo" type="button">Undo</button></div>
+<script src="common.js"></script><script src="guest.js"></script>
+</body></html>

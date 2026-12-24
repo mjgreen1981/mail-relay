@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src https://rkwzlyshzghfoujndqmb.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drinks man">
+<title>Drinks man</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bar.css">
+</head><body data-tab="orders">
+<header><h1>Drinks man</h1><p class="sub" id="sub">Loading the bar.</p></header>
+<p class="banner" id="offline" role="status" hidden></p>
+<section class="card" id="nokey" hidden><h2>Open your link</h2><label for="paste">Paste the drinks man link Matt sent you</label><div class="inline"><input id="paste" autocomplete="off"><button class="btn primary" id="pastego" type="button">Open bar</button></div><p class="err" id="pasteerr" role="alert"></p></section>
+<div id="app" hidden>
+<section class="card" id="alertask" hidden><div class="next"><p><b>Alerts are off</b><span class="cap">Get a sound and a notification for each order.</span></p><button class="btn primary" id="on1" type="button">Turn on alerts</button></div></section>
+<section class="card" id="nextc"><div class="next"><p><span class="cap" id="nextk">Next for the table</span><b id="nextt"></b><span class="cap" id="nexts"></span></p><button class="btn" id="nextb" type="button">Mark poured</button></div></section>
+<nav class="tabs" id="tabs"><button class="tab" type="button" data-t="orders" aria-pressed="true">Orders<span id="count" class="count" hidden></span></button><span class="sep">|</span><button class="tab" type="button" data-t="table" aria-pressed="false">Table</button><span class="sep">|</span><button class="tab" type="button" data-t="menu" aria-pressed="false">Menu</button><span class="sep">|</span><button class="tab" type="button" data-t="alerts" aria-pressed="false">Alerts</button></nav>
+<main>
+<section class="card" data-p="orders"><h2>To make</h2><p class="tally" id="tally"></p><div id="orders"></div></section>
+<section class="card" data-p="orders" id="servedc" hidden><h2 id="servedh">Served</h2><div id="served"></div></section>
+<section class="card" data-p="table"><h2>Drinks for the table</h2><div id="rounds"></div>
+  <p class="cap" id="src"></p><div class="step"><button class="btn" id="early" type="button">5 min earlier</button><output id="late"></output><button class="btn" id="later" type="button">5 min later</button></div></section>
+<section class="card" data-p="table"><h2>Add a reminder</h2><form id="addround"><div class="two"><div><label for="rl">What to pour</label><input id="rl" maxlength="60" placeholder="Buck's Fizz on arrival" required></div><div><label for="ra">Serve at</label><input id="ra" type="time" required></div></div>
+  <p class="err" id="rerr" role="alert"></p><div class="row"><button class="btn primary" type="submit">Add reminder</button></div></form></section>
+<section class="card" data-p="menu"><h2>Add a drink</h2><form id="addmenu"><div class="field"><label for="mn">Drink</label><input id="mn" maxlength="40" placeholder="Snowball" required></div><label for="mt">Description (optional)</label><input id="mt" maxlength="100" placeholder="Advocaat and lemonade">
+  <p class="err" id="merr" role="alert"></p><div class="row"><button class="btn primary" type="submit">Add drink</button></div></form></section>
+<section class="card" data-p="menu"><h2>On the menu</h2><div id="menu"></div></section>
+<section class="card" data-p="alerts"><h2>Alerts</h2><p id="alertst"></p><div id="ios" hidden><p>On an iPhone, notifications need the page on your Home Screen:</p><ol><li>Open this page in Safari and tap Share.</li><li>Tap Add to Home Screen, then Add.</li><li>Open Drinks man from the Home Screen.</li><li>Tap Turn on alerts and allow notifications.</li></ol></div>
+  <div class="row"><button class="btn primary" id="on2" type="button">Turn on alerts</button><button class="btn" id="chime" type="button">Play the sound</button></div><p class="err" id="aerr" role="alert"></p>
+  <p class="cap">While this page is open it also chimes and keeps the screen awake. A phone on silent may mute the chime.</p></section>
+<section class="card" data-p="alerts"><h2>Link for guests</h2><p class="cap">Anyone with this link can order. It doesn't open this page.</p><div class="row"><button class="btn" id="share" type="button">Share ordering link</button></div></section>
+</main></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastt"></span><button class="link" id="undo" type="button">Undo</button></div>
+<script src="common.js"></script><script src="ash.js"></script>
+</body></html>
